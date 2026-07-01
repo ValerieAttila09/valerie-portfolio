@@ -1,0 +1,26 @@
+---
+import { ContactForm } from "@/components/react/ContactForm";
+import type { Lang } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = getUi(lang);
+---
+
+<section id="contact" class="container editorial-grid section-rule py-20 md:py-28" aria-labelledby="contact-title">
+  <div class="col-span-1">
+    <p class="section-kicker">{t.sections.contact}</p>
+  </div>
+  <div class="col-span-1 md:col-span-2">
+    <h2 id="contact-title" class="font-serif text-5xl leading-none md:text-7xl">{t.contact.title}</h2>
+    <p class="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">{t.contact.body}</p>
+    <div class="mt-10 flex flex-wrap gap-4 text-sm font-semibold uppercase tracking-[0.12em]">
+      <a class="border-b border-foreground hover:text-accent" href="mailto:hello@example.com">Email</a>
+      <a class="border-b border-foreground hover:text-accent" href="https://www.linkedin.com" rel="noreferrer">LinkedIn</a>
+      <a class="border-b border-foreground hover:text-accent" href="https://www.instagram.com" rel="noreferrer">Instagram</a>
+    </div>
+  </div>
+  <div class="col-span-1">
+    <ContactForm lang={lang} client:load />
+  </div>
+</section>

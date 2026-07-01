@@ -1,0 +1,53 @@
+---
+import type { Lang } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = getUi(lang);
+---
+
+<section class="container editorial-grid min-h-[calc(100vh-4rem)] items-end py-12 md:py-20" aria-labelledby="hero-title">
+  <div class="col-span-1 self-start pt-12">
+    <p class="section-kicker">{t.hero.kicker}</p>
+  </div>
+  <div class="col-span-1 md:col-span-3">
+    <h1 id="hero-title" class="max-w-5xl font-serif text-6xl leading-[0.9] md:text-8xl lg:text-9xl">
+      {t.hero.title}
+    </h1>
+    <div class="mt-10 editorial-grid">
+      <p class="col-span-1 text-lg leading-8 md:col-span-2">{t.hero.body}</p>
+      <div class="col-span-1 md:col-start-4">
+        <a class="inline-flex h-11 items-center border border-foreground bg-foreground px-5 text-sm font-semibold uppercase tracking-[0.12em] text-background hover:bg-accent" href={`/${lang}/works/`}>
+          {t.hero.cta}
+        </a>
+        <p class="mt-4 text-sm leading-6 text-muted-foreground">{t.hero.note}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="border-y border-foreground" aria-label="Showreel">
+  <div class="grid min-h-[62vh] grid-cols-1 md:grid-cols-4">
+    <picture class="col-span-1 block min-h-[62vh] md:col-span-4">
+      <source
+        type="image/avif"
+        srcset="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=82 1600w, https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2400&q=82 2400w"
+        sizes="100vw"
+      />
+      <source
+        type="image/webp"
+        srcset="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=82 1600w, https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2400&q=82 2400w"
+        sizes="100vw"
+      />
+      <img
+        src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=82"
+        alt="Editorial studio workspace with strong daylight and architectural lines"
+        width="1800"
+        height="1100"
+        fetchpriority="high"
+        decoding="async"
+        class="h-full w-full object-cover grayscale"
+      />
+    </picture>
+  </div>
+</section>

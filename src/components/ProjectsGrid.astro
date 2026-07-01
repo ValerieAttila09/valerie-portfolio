@@ -1,0 +1,48 @@
+---
+import type { Lang } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+
+const { lang, compact = false } = Astro.props as { lang: Lang; compact?: boolean };
+const t = getUi(lang);
+const images = [
+  "1518005020951-eccb494ad742",
+  "1497215728101-856f4ea42174",
+  "1497366811353-6870744d04b2",
+  "1500530855697-b586d89ba3ee"
+];
+---
+
+<section class="container editorial-grid py-20 md:py-28" aria-labelledby="works-title">
+  <div class="col-span-1">
+    <p class="section-kicker">{t.sections.works}</p>
+  </div>
+  <div class="col-span-1 md:col-span-3">
+    <h2 id="works-title" class="max-w-4xl font-serif text-5xl leading-none md:text-7xl">{t.projects.heading}</h2>
+    <p class="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">{t.projects.intro}</p>
+  </div>
+  <div class="col-span-1 md:col-span-4">
+    <div class="mt-12 grid grid-cols-1 border-t border-l border-foreground md:grid-cols-4">
+      {t.projects.items.slice(0, compact ? 3 : 4).map((project, index) => (
+        <article class="group border-b border-r border-foreground bg-background" aria-labelledby={`project-${index}`}>
+          <div class="aspect-[4/5] overflow-hidden border-b border-foreground bg-muted">
+            <img
+              src={`https://images.unsplash.com/photo-${images[index]}?auto=format&fit=crop&w=900&q=80`}
+              alt=""
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+              class="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
+            />
+          </div>
+          <div class="grid min-h-64 content-between gap-8 p-5">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{project.type}</p>
+              <h3 id={`project-${index}`} class="mt-3 font-serif text-3xl leading-none">{project.title}</h3>
+              <p class="mt-4 text-sm leading-6 text-muted-foreground">{project.summary}</p>
+            </div>
+            <p class="text-sm font-semibold">{project.year}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

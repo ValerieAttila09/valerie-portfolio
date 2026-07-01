@@ -1,0 +1,29 @@
+---
+import ContactSection from "@/components/ContactSection.astro";
+import ProjectsGrid from "@/components/ProjectsGrid.astro";
+import { ExperiencesSection } from "@/components/react/ExperiencesSection";
+import { normalizeLang } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "en" } }, { params: { lang: "id" } }];
+}
+
+const lang = normalizeLang(Astro.params.lang);
+const t = getUi(lang);
+---
+
+<BaseLayout lang={lang} title={t.meta.worksTitle} description={t.meta.description} path={Astro.url.pathname}>
+  <section class="container editorial-grid py-20 md:py-28" aria-labelledby="page-title">
+    <div class="col-span-1">
+      <p class="section-kicker">{t.sections.works}</p>
+    </div>
+    <div class="col-span-1 md:col-span-3">
+      <h1 id="page-title" class="font-serif text-6xl leading-none md:text-9xl">{t.projects.heading}</h1>
+    </div>
+  </section>
+  <ProjectsGrid lang={lang} />
+  <ExperiencesSection lang={lang} client:load />
+  <ContactSection lang={lang} />
+</BaseLayout>

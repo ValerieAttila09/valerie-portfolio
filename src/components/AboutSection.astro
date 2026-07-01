@@ -1,0 +1,27 @@
+---
+import type { Lang } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = getUi(lang);
+---
+
+<section class="container editorial-grid section-rule py-20 md:py-28" aria-labelledby="about-title">
+  <div class="col-span-1">
+    <p class="section-kicker">{t.sections.about}</p>
+  </div>
+  <div class="col-span-1 md:col-span-2">
+    <h2 id="about-title" class="font-serif text-5xl leading-none md:text-7xl">{t.about.title}</h2>
+  </div>
+  <div class="col-span-1">
+    <p class="text-lg leading-8">{t.about.body}</p>
+    <dl class="mt-10 grid border-t border-foreground">
+      {t.about.stats.map((stat, index) => (
+        <div class="flex items-center justify-between border-b border-foreground py-4">
+          <dt class="text-xs font-semibold uppercase tracking-[0.14em]">0{index + 1}</dt>
+          <dd class="text-right text-sm">{stat}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
