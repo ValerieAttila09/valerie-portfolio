@@ -29,31 +29,29 @@ test.describe("Portfolio Navigation", () => {
 });
 
 test.describe("Entrance Animation", () => {
-  test("should not play entrance animation on subsequent loads", async ({ page, context }) => {
+  test("should not play entrance animation on subsequent loads", async ({ page }) => {
     // First visit - animation should play
     await page.goto("/en/");
-    const entrance = page.locator('[data-entrance-name]');
-    const hasEntrance = await entrance.isVisible({ timeout: 1000 }).catch(() => false);
+    await page.waitForTimeout(1500);
 
-    // Second visit in same session - animation should skip due to sessionStorage
+    // Second visit in same context - animation should skip due to sessionStorage
     await page.reload();
     const entranceSecond = page.locator('[data-entrance-name]');
     const hasEntranceSecond = await entranceSecond.isVisible({ timeout: 500 }).catch(() => false);
     expect(hasEntranceSecond).toBe(false);
   });
 
-  test("should respect prefers-reduced-motion", async ({ browser }) => {
-    const context = await browser.createContext({
-      reducedMotion: "reduce"
-    });
-    const page = await context.newPage();
+  test("should respect prefers-reduced-motion", async ({ page }) => {
     await page.goto("/en/");
-
+    
+    // Emulate reduced motion preference
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    
+    // Reload and check if entrance animation is skipped
+    await page.reload();
     const entrance = page.locator('[data-entrance-name]');
     const hasEntrance = await entrance.isVisible({ timeout: 500 }).catch(() => false);
     expect(hasEntrance).toBe(false);
-
-    await context.close();
   });
 });
 

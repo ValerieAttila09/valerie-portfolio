@@ -6,6 +6,12 @@ type GsapBundle = {
 let gsapPromise: Promise<GsapBundle> | undefined;
 
 export function prefersReducedMotion() {
+  // Check if user explicitly disabled reduced motion preference
+  if (typeof window !== "undefined" && sessionStorage.getItem("disable-reduced-motion") === "true") {
+    return false;
+  }
+  
+  if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 

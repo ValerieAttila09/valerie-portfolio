@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import type { Lang } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
 import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
+import { debugAnimation } from "@/lib/debug";
 
 type ExperiencesSectionProps = {
   lang: Lang;
@@ -13,63 +14,134 @@ export function ExperiencesSection({ lang }: ExperiencesSectionProps) {
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || prefersReducedMotion()) {
+    if (!root) {
+      debugAnimation("ExperiencesSection", "Root ref not ready");
       return;
     }
-    const rootElement = root;
+
+    if (prefersReducedMotion()) {
+      debugAnimation("ExperiencesSection", "Reduced motion preference detected");
+      return;
+    }
 
     let cleanup = () => {};
 
     async function run() {
-      const { gsap, ScrollTrigger } = await loadGsap({ scrollTrigger: true });
-      const track = rootElement.querySelector<HTMLElement>("[data-experience-track]");
-      const panels = gsap.utils.toArray<HTMLElement>("[data-experience-panel]", rootElement);
+      try {
+        debugAnimation("ExperiencesSection", "Starting setup");
 
-      if (!track || panels.length < 2 || !ScrollTrigger) {
-        return;
-      }
+        const { gsap, ScrollTrigger } = await loadGsap({ scrollTrigger: true });
+        debugAnimation("ExperiencesSection", "GSAP loaded");
 
-      const context = gsap.context(() => {
-        const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+        const track = root!.querySelector<HTMLElement>("[data-experience-track]");
+        const panels = gsap.utils.toArray<HTMLElement>("[data-experience-panel]", root);
 
-        const horizontalTween = gsap.to(track, {
-          x: () => -getDistance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: root,
-            start: "top top",
-            end: () => `+=${getDistance()}`,
-            scrub: true,
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true
-          }
+        debugAnimation("ExperiencesSection", {
+          trackFound: !!track,
+          panelCount: panels.length,
+          hasScrollTrigger: !!ScrollTrigger
         });
 
-        panels.forEach((panel) => {
-          const image = panel.querySelector<HTMLElement>("[data-experience-media]");
-          const copy = panel.querySelector<HTMLElement>("[data-experience-copy]");
+        if (!track || panels.length < 2 || !ScrollTrigger) {
+          debugAnimation("ExperiencesSection", "Missing required elements, aborting");
+          return;
+        }
 
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left 80%",
-                end: "right 20%",
-                scrub: true
+        debugAnimation("ExperiencesSection", "Setting up GSAP context");
+
+        const context = gsap.context(() => {
+          const getDistance = () => {
+            const trackWidth = track.scrollWidth;
+            const viewportWidth = window.innerWidth;
+            const maxScroll = Math.max(0, trackWidth - viewportWidth);
+            debugAnimation("ExperiencesSection - getDistance", {
+              trackWidth,
+              viewportWidth,
+              maxScroll
+            });
+            return maxScroll;
+          };
+
+          const distance = getDistance();
+
+          const horizontalTween = gsap.to(track, {
+            x: () => -getDistance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: root,
+              start: "top top",
+              end: () => {
+                const dist = getDistance();
+                const endValue = dist > 0 ? `+=${dist}` : "top top";
+                debugAnimation("ExperiencesSection - scrollTrigger end", { dist, endValue });
+                return endValue;
+              },
+              scrub: 1,
+              pin: true,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+              markers: true,
+              onUpdate: (self) => {
+                debugAnimation("ExperiencesSection - onUpdate", {
+                  progress: self.progress.toFixed(2),
+                  direction: self.direction
+                });
+                if (self.getVelocity() > 600) {
+                  self.getVelocity = () => 600;
+                }
               }
-            })
-            .fromTo(image, { yPercent: -8 }, { yPercent: 8, ease: "none" }, 0)
-            .fromTo(copy, { y: 30, opacity: 0.78 }, { y: -10, opacity: 1, ease: "none" }, 0);
-        });
-      }, rootElement);
+            }
+          });
 
-      cleanup = () => context.revert();
+          debugAnimation("ExperiencesSection", `Created horizontalTween, distance=${distance}`);
+
+          panels.forEach((panel, idx) => {
+            const image = panel.querySelector<HTMLElement>("[data-experience-media]");
+            const copy = panel.querySelector<HTMLElement>("[data-experience-copy]");
+
+            debugAnimation("ExperiencesSection", {
+              panel: `Panel ${idx}`,
+              hasImage: !!image,
+              hasCopy: !!copy
+            });
+
+            if (image && copy) {
+              gsap
+                .timeline({
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left 80%",
+                    end: "right 20%",
+                    scrub: 1,
+                    markers: false
+                  }
+                })
+                .fromTo(image, { yPercent: -8 }, { yPercent: 8, ease: "none" }, 0)
+                .fromTo(copy, { y: 30, opacity: 0.78 }, { y: -10, opacity: 1, ease: "none" }, 0);
+
+              debugAnimation("ExperiencesSection", `Panel ${idx} animation created`);
+            }
+          });
+        }, root!);
+
+        cleanup = () => {
+          debugAnimation("ExperiencesSection", "Cleaning up context");
+          context.revert();
+        };
+
+        debugAnimation("ExperiencesSection", "Setup complete");
+      } catch (error) {
+        debugAnimation("ExperiencesSection - ERROR", error);
+      }
     }
 
     run();
-    return () => cleanup();
+
+    return () => {
+      debugAnimation("ExperiencesSection", "Cleanup on unmount");
+      cleanup();
+    };
   }, []);
 
   return (

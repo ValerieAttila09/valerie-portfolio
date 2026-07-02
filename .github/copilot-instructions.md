@@ -91,3 +91,19 @@ Strings are centralized in `src/i18n/ui.ts` as a two-level object: `ui.en` and `
 - Production URL must be set in `astro.config.mjs` (`site: "https://your-domain.com"`)
 - Unsplash images use `auto=format` and explicit dimensions for LCP optimization
 - Output directory is `dist/`; configure your host (Vercel/Netlify) to serve from there
+
+## Animation System
+
+The portfolio uses GSAP for scroll-driven and entrance animations. Refer to `ANIMATION_FIXES.md` for detailed architecture.
+
+**Key animations:**
+- **Entrance** – Full-screen "AW" initials animate to nav brand on page load (first visit only, stored in sessionStorage)
+- **Horizontal scroll** – ExperiencesSection scrolls horizontally as user scrolls vertically
+- **Parallax** – Images in experience panels shift ±8% vertically during horizontal scroll for depth effect
+
+**Common issues & solutions:**
+- Animation not playing? Clear `sessionStorage.getItem("portfolio-entrance-played")` or check browser console for GSAP load errors
+- Horizontal scroll broken? Verify `[data-experience-track]` and `[data-experience-panel]` elements exist
+- Parallax stuttering? Test in incognito mode or disable browser extensions that might interfere with scroll events
+
+See `ANIMATION_FIXES.md` for full troubleshooting guide.
